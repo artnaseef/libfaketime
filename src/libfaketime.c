@@ -4528,6 +4528,11 @@ static void pthread_cleanup_mutex_lock(void *data)
 }
 #endif
 
+#ifdef ASN_DEBUG
+static unsigned long ASN_DEBUG_fake_clock_gettime_num_call = 0;
+static struct timespec *ASN_DEBUG_base_timespec = NULL;
+#endif
+
 static int read_config_file(void)
 {
 #ifdef ASN_DEBUG
@@ -4616,7 +4621,15 @@ static int read_config_file(void)
 
 #ifdef ASN_DEBUG
     if (strncmp(user_faked_time, user_faked_time_saved, BUFFERLEN)) {
-      fprintf(stderr, "ASN-DEBUG: LIBFAKETIME changed setting: old=%s; new=%s; num-file-read=%lu\n", user_faked_time_saved, user_faked_time, num_file_read);
+      struct timespec *debug_base_timespec = ASN_DEBUG_base_timespec;
+      if (debug_base_timespec == NULL) {
+        struct timespec tmp_ts;
+        tmp_ts.tv_sec = 0;
+        tmp_ts.tv_nsec = 0;
+
+        debug_base_timespec = &tmp_ts;
+      }
+      fprintf(stderr, "ASN-DEBUG: LIBFAKETIME changed setting: old=%s; new=%s; num-file-read=%lu; num-faketime-call=%lu; debug-base-now=%lu.%09lu\n", user_faked_time_saved, user_faked_time, num_file_read, ASN_DEBUG_fake_clock_gettime_num_call, debug_base_timespec->tv_sec, debug_base_timespec->tv_nsec);
       fflush(stderr);
     }
 #endif
@@ -4629,6 +4642,11 @@ static int read_config_file(void)
 
 int fake_clock_gettime(clockid_t clk_id, struct timespec *tp)
 {
+#ifdef ASN_DEBUG
+ASN_DEBUG_fake_clock_gettime_num_call++;
+ASN_DEBUG_base_timespec = tp;
+#endif
+
   /* variables used for caching, introduced in version 0.6 */
   static time_t last_data_fetch = 0;  /* not fetched previously at first call */
 
