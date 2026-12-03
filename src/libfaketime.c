@@ -4531,7 +4531,8 @@ static void pthread_cleanup_mutex_lock(void *data)
 static int read_config_file(void)
 {
 #ifdef ASN_DEBUG
-  static long num_file_read = 0;
+  static unsigned long num_file_read = 0;
+  num_file_read++;
 #endif
 
   char user_faked_time[BUFFERLEN];
@@ -4615,7 +4616,7 @@ static int read_config_file(void)
 
 #ifdef ASN_DEBUG
     if (strncmp(user_faked_time, user_faked_time_saved, BUFFERLEN)) {
-      fprintf(stderr, "ASN-DEBUG: LIBFAKETIME changed setting: old=%s; new=%s\n", user_faked_time_saved, user_faked_time);
+      fprintf(stderr, "ASN-DEBUG: LIBFAKETIME changed setting: old=%s; new=%s; num-file-read=%lu\n", user_faked_time_saved, user_faked_time, num_file_read);
       fflush(stderr);
     }
 #endif
