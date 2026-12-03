@@ -4623,13 +4623,14 @@ static int read_config_file(void)
     struct timespec tmp_ts;
     tmp_ts.tv_sec = 0;
     tmp_ts.tv_nsec = 0;
-    long since_last_log = ( tmp_ts.tv_sec * 1000 ) - ASN_DEBUG_last_log_time;
+    long now_ms = ( ( tmp_ts.tv_sec * 1000 ) + ( tmp_ts.tv_nsec / 1000000 ) );
+    long since_last_log = now_ms - ASN_DEBUG_last_log_time;
 
     DONT_FAKE_TIME((*real_clock_gettime)(CLOCK_REALTIME, &tmp_ts));
 
     if ((strncmp(user_faked_time, user_faked_time_saved, BUFFERLEN)) || ( since_last_log > 1000 )) {
-      ASN_DEBUG_last_log_time = ( tmp_ts.tv_sec * 1000 ) + ( tmp_ts.tv_nsec / 1000000 );
-      fprintf(stderr, "ASN-DEBUG: LIBFAKETIME changed setting: old=%s; new=%s; num-file-read=%lu; num-faketime-call=%lu; debug-base-now=%lu.%09lu\n", user_faked_time_saved, user_faked_time, num_file_read, ASN_DEBUG_fake_clock_gettime_num_call, tmp_ts.tv_sec, tmp_ts.tv_nsec);
+      ASN_DEBUG_last_log_time = now_ms;
+      fprintf(stderr, "ASN-DEBUG: LIBFAKETIME changed setting: old=%s; new=%s; num-file-read=%lu; num-faketime-call=%lu; debug-base-now=%lu.%09lu; now-ms=%lu\n", user_faked_time_saved, user_faked_time, num_file_read, ASN_DEBUG_fake_clock_gettime_num_call, tmp_ts.tv_sec, tmp_ts.tv_nsec, now_ms);
       fflush(stderr);
     }
 #endif
