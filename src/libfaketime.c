@@ -25,6 +25,9 @@
 
 #define _LARGEFILE64_SOURCE 1   /* required for stat64 on musl */
 
+/* ASN DEBUG ADDED */
+#define ASN_DEBUG
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -4527,6 +4530,10 @@ static void pthread_cleanup_mutex_lock(void *data)
 
 static int read_config_file(void)
 {
+#ifdef ASN_DEBUG
+  static long num_file_read = 0;
+#endif
+
   char user_faked_time[BUFFERLEN];
   static char custom_filename[BUFSIZ];
   static char filename[BUFSIZ];
@@ -4605,6 +4612,14 @@ static int read_config_file(void)
     user_faked_time[length] = 0;
 
     prepare_config_contents(user_faked_time);
+
+#ifdef ASN_DEBUG
+    if (strncmp(user_faked_time, user_faked_time_saved, BUFFERLEN)) {
+      fprintf(stderr, "ASN-DEBUG: LIBFAKETIME changed setting: old=%s; new=%s\n", user_faked_time_saved, user_faked_time);
+      fflush(stderr);
+    }
+#endif
+
     parse_ft_string(user_faked_time);
     return 1;
   }
