@@ -4623,10 +4623,11 @@ static int read_config_file(void)
     struct timespec tmp_ts;
     tmp_ts.tv_sec = 0;
     tmp_ts.tv_nsec = 0;
-    long now_ms = ( ( tmp_ts.tv_sec * 1000 ) + ( tmp_ts.tv_nsec / 1000000 ) );
-    long since_last_log = now_ms - ASN_DEBUG_last_log_time;
 
     DONT_FAKE_TIME((*real_clock_gettime)(CLOCK_REALTIME, &tmp_ts));
+
+    long now_ms = ( ( tmp_ts.tv_sec * 1000 ) + ( tmp_ts.tv_nsec / 1000000 ) );
+    long since_last_log = now_ms - ASN_DEBUG_last_log_time;
 
     if ((strncmp(user_faked_time, user_faked_time_saved, BUFFERLEN)) || ( since_last_log > 1000 )) {
       ASN_DEBUG_last_log_time = now_ms;
